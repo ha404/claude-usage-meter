@@ -3,7 +3,7 @@
 # Claude Usage Meter
 
 A minimal take on [Claude-Usage-Tracker](https://github.com/hamed-elfayome/Claude-Usage-Tracker):
-your Claude plan usage in the macOS menu bar and the Claude Code status line.
+your Claude plan usage in the macOS menu bar.
 
 Each window (5-hour and weekly) is a bar filled to your utilization, with a vertical
 marker showing how much of the window has elapsed — fill past the marker means
@@ -13,8 +13,7 @@ The marker is only a pace guide — you can keep using Claude past it; the real 
 the end of the bar. So bars are **green** at or behind the marker, **orange** once past
 it (on track to run out before reset), and **red** when past it *and* at 85%+ of the bar.
 Pace is ignored below 10% used, so a brand-new window doesn't start out orange. At 100%
-the window shows as blocked (`!!` in the menu bar, `LIMIT` in the status line) with the
-time it comes back.
+the window shows as blocked (`!!` in the menu bar) with the time it comes back.
 
 ## Screenshots
 
@@ -25,10 +24,6 @@ time it comes back.
 **Popover**: click the bars for exact numbers, reset times, and how far ahead of pace you are.
 
 <img src="docs/popover.png" alt="Popover" width="280">
-
-**Claude Code status line**
-
-![Status line](docs/statusline.png)
 
 ## Install
 
@@ -42,9 +37,6 @@ open -a ClaudeUsageMeter
 The app is ad-hoc signed, not notarized, so macOS blocks the first launch. Allow it once
 in **System Settings → Privacy & Security → Open Anyway**, then open it again.
 
-To show usage in Claude Code too, click the bars and tick **Claude Code status
-line** (it needs `jq`, which macOS 15+ includes; otherwise `brew install jq`).
-
 ### Release zip
 
 Download `ClaudeUsageMeter.zip` from the
@@ -54,8 +46,7 @@ into `~/Applications`, and open it. The same **Open Anyway** step applies.
 ### From source
 
 ```sh
-./scripts/build-app.sh          # builds, installs to ~/Applications, launches (registers at login)
-./scripts/install-statusline.sh # installs ~/.claude/usage-meter-statusline.sh into settings.json
+./scripts/build-app.sh # builds, installs to ~/Applications, launches (registers at login)
 ```
 
 Only the Command Line Tools are needed (no Xcode). To regenerate the screenshots
@@ -76,7 +67,6 @@ the one GitHub reports along with its bundle ID, version and code signature, swa
 itself out and relaunches. Untick it to update by hand with **Check now** → **Install**.
 
 The app updates itself, so Homebrew leaves it alone (`auto_updates true` in the cask).
-An app update also refreshes the installed status line script.
 
 ## How it works
 
@@ -87,14 +77,6 @@ An app update also refreshes the installed status line script.
   Failed requests back off (up to 15 minutes, or whatever `Retry-After` says).
   It also refreshes when you switch apps (at most every 20s), so the numbers are current
   when you come back to the terminal.
-- After each fetch it writes `~/.claude/usage-meter-cache.json`.
-- The status line reads both the `rate_limits` Claude Code passes on stdin and that cache
-  (if under 10 minutes old) and shows the newer reading. Claude Code's numbers only move
-  when that session gets an API response, so an idle session would otherwise show old ones.
-- The status line is installed with `refreshInterval: 10`, so Claude Code redraws it every
-  10 seconds even while a session is idle. Unticking **Claude Code status line**
-  in the panel removes the script and its `settings.json` entry again; if you set it up
-  with an older version, untick and re-tick it to pick up the interval.
 
 ## License
 

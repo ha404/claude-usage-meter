@@ -70,8 +70,7 @@ let popoverFramed = MainActor.assumeIsolated { () -> NSBitmapImageRep in
 let popoverService = UsageService(preview: Usage(
     fiveHour: window(48, elapsed: 0.3, .fiveHour),
     sevenDay: window(36, elapsed: 0.5, .sevenDay)))
-let host = NSHostingView(rootView: PopoverView(service: popoverService, updater: Updater(currentVersion: AppVersion("1.0.8")),
-                                                    statusLine: StatusLineInstaller(previewInstalled: true)))
+let host = NSHostingView(rootView: PopoverView(service: popoverService, updater: Updater(currentVersion: AppVersion("1.0.8"))))
 host.appearance = dark
 host.frame.size = host.fittingSize
 let popoverWindow = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -91,44 +90,3 @@ return render(width: host.bounds.width, height: host.bounds.height) { rect in
 }
 }
 savePNG(popoverFramed, "popover.png")
-
-// MARK: - Status line (ANSI output rendered as a terminal)
-
-let ansiColors: [String: NSColor] = [
-    "32": .systemGreen, "33": .systemOrange, "31": .systemRed,
-    "90": NSColor(white: 0.5, alpha: 1), "37": .white, "0": NSColor(white: 0.85, alpha: 1)]
-
-func attributed(ansi: String, font: NSFont) -> NSAttributedString {
-    let out = NSMutableAttributedString()
-    var color = ansiColors["0"]!
-    var bold = false
-    let parts = ansi.components(separatedBy: "\u{1B}[")
-    for (i, part) in parts.enumerated() {
-        var text = Substring(part)
-        if i > 0, let m = part.firstIndex(of: "m") {
-            for code in part[..<m].split(separator: ";").map(String.init) {
-                if code == "0" { color = ansiColors["0"]!; bold = false }
-                else if code == "1" { bold = true }
-                else if let c = ansiColors[code] { color = c }
-            }
-            text = part[part.index(after: m)...]
-        }
-        let f = bold ? NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) : font
-        out.append(NSAttributedString(string: String(text), attributes: [.font: f, .foregroundColor: color]))
-    }
-    return out
-}
-
-let lines = CommandLine.arguments.dropFirst(2).map { $0 }
-let font = NSFont(name: "Menlo", size: 12)!  // has the block glyphs, so bars render without gaps
-let rendered = lines.map { attributed(ansi: $0, font: font) }
-let lineH: CGFloat = 22, pad: CGFloat = 14
-let termW = (rendered.map { $0.size().width }.max() ?? 0) + pad * 2
-let statusRep = render(width: termW, height: CGFloat(lines.count) * lineH + pad * 2) { rect in
-    NSColor(white: 0.1, alpha: 1).setFill()
-    NSBezierPath(roundedRect: rect, xRadius: 8, yRadius: 8).fill()
-    for (i, line) in rendered.enumerated() {
-        line.draw(at: NSPoint(x: pad, y: pad + CGFloat(i) * lineH + (lineH - line.size().height) / 2))
-    }
-}
-savePNG(statusRep, "statusline.png")

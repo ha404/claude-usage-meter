@@ -96,7 +96,6 @@ final class UsageService {
             error = nil
             failures = 0
             backoffUntil = .distantPast
-            CacheWriter.write(fresh)
         } catch {
             failures += 1
             backoffUntil = Date().addingTimeInterval(Self.retryDelay(after: error, failures: failures))

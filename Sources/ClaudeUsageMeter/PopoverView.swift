@@ -3,7 +3,6 @@ import SwiftUI
 struct PopoverView: View {
     let service: UsageService
     let updater: Updater
-    let statusLine: StatusLineInstaller
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
@@ -48,18 +47,6 @@ struct PopoverView: View {
                     set: { updater.setAutomatic($0) }))
                     .toggleStyle(.checkbox)
                     .disabled(updater.currentVersion == nil)
-
-                if statusLine.isAvailable {
-                    Toggle("Claude Code status line", isOn: Binding(
-                        get: { statusLine.isInstalled },
-                        set: { installed in Task { await statusLine.setInstalled(installed) } }))
-                        .toggleStyle(.checkbox)
-                        .disabled(statusLine.isBusy)
-                        .help("Shows usage in Claude Code, via the statusLine entry in ~/.claude/settings.json")
-                    if let error = statusLine.error {
-                        Text(error).font(.caption).foregroundStyle(.orange)
-                    }
-                }
 
                 HStack {
                     Text(updater.statusText)

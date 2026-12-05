@@ -5,15 +5,13 @@ import SwiftUI
 @MainActor
 final class StatusItemController: NSObject {
     private let service: UsageService
-    private let statusLine: StatusLineInstaller
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let panel: MenuPanel
     private var redrawTimer: Timer?
 
-    init(service: UsageService, updater: Updater, statusLine: StatusLineInstaller) {
+    init(service: UsageService, updater: Updater) {
         self.service = service
-        self.statusLine = statusLine
-        panel = MenuPanel(rootView: PopoverView(service: service, updater: updater, statusLine: statusLine))
+        panel = MenuPanel(rootView: PopoverView(service: service, updater: updater))
         super.init()
 
         panel.onClose = { [weak self] in self?.statusItem.button?.highlight(false) }
@@ -65,7 +63,6 @@ final class StatusItemController: NSObject {
         guard let button = statusItem.button else { return }
         guard !panel.isVisible else { return panel.close() }
         Task { await service.refresh() }
-        statusLine.refresh()
         panel.show(below: button)
         // Keep the item highlighted while open, like a system menu.
         DispatchQueue.main.async { button.highlight(true) }

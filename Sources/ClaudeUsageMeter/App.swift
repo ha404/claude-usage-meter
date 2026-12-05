@@ -5,7 +5,6 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let service = UsageService()
     private let updater = Updater()
-    private let statusLine = StatusLineInstaller()
     private var controller: StatusItemController?
 
     static func main() {
@@ -17,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        controller = StatusItemController(service: service, updater: updater, statusLine: statusLine)
+        controller = StatusItemController(service: service, updater: updater)
         service.start()
         updater.start()
         refreshWhenAppsActivate()
@@ -28,8 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Refreshes usage whenever another app comes to the front, so the numbers (and the
-    /// cache the status line reads) are current by the time you look at the terminal.
+    /// Refreshes usage whenever another app comes to the front, so the numbers are
+    /// current by the time you look at the terminal.
     /// Any app counts rather than a list of terminals: Claude Code also runs inside
     /// editors and terminals this app has never heard of.
     private func refreshWhenAppsActivate() {
